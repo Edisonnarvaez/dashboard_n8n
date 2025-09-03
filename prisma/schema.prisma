@@ -1,0 +1,99 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(AGENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@map("users")
+}
+
+model Customer {
+  id              String   @id @default(cuid())
+  name            String
+  email           String
+  phone           String
+  address         String?
+  identificationType String
+  identificationNumber String @unique
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@map("customers")
+}
+
+model TravelPackage {
+  id          String   @id @default(cuid())
+  name        String
+  destination String
+  description String?
+  basePrice   Decimal
+  duration    Int      // días
+  nights      Int
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bookings Booking[]
+
+  @@map("travel_packages")
+}
+
+model Booking {
+  id                String   @id @default(cuid())
+  customerId        String
+  packageId         String
+  agentId           String
+  numberOfTickets   Int
+  departureDate     DateTime
+  departureTime     String
+  returnDate        DateTime
+  returnTime        String
+  hotel             String
+  numberOfRooms     Int
+  totalPrice        Decimal
+  contractPdfUrl    String?
+  chatId            String?
+  callId            String?
+  termsAccepted     Boolean  @default(false)
+  contractSent      Boolean  @default(false)
+  status            BookingStatus @default(PENDING)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  customer      Customer       @relation(fields: [customerId], references: [id])
+  package       TravelPackage  @relation(fields: [packageId], references: [id])
+  agent         User           @relation(fields: [agentId], references: [id])
+
+  @@map("bookings")
+}
+
+enum Role {
+  ADMIN
+  AGENT
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
